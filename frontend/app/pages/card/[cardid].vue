@@ -1,13 +1,13 @@
 <script setup lang="ts">
 useHead({
-  title: 'Eid Mubarrak 1447 H',
+  title: "Eid Mubarak 1447 H",
   meta: [
     {
-      name: 'description',
-      content: 'Eid Mubarak',
+      name: "description",
+      content: "Eid Mubarak",
     },
   ],
-})
+});
 import { ref, onMounted, onUnmounted } from "vue";
 
 const route = useRoute();
@@ -41,6 +41,20 @@ const { data, pending, error } = await useFetch<CardResponse>("/cards/get", {
 const isPlaying = ref(false);
 const audio = ref<HTMLAudioElement | null>(null);
 
+function startMusic() {
+  if (!audio.value) {
+    audio.value = new Audio("/music.mp3");
+    audio.value.loop = true;
+    audio.value.volume = 0.4;
+  }
+
+  audio.value.play().then(() => {
+    isPlaying.value = true;
+  });
+
+  window.removeEventListener("click", startMusic);
+}
+
 function toggleMusic() {
   if (!audio.value) {
     audio.value = new Audio("/music.mp3");
@@ -56,6 +70,21 @@ function toggleMusic() {
     isPlaying.value = true;
   }
 }
+
+onMounted(() => {
+  audio.value = new Audio("/music.mp3");
+  audio.value.loop = true;
+  audio.value.volume = 0.4;
+
+  audio.value
+    .play()
+    .then(() => {
+      isPlaying.value = true;
+    })
+    .catch(() => {
+      window.addEventListener("click", startMusic);
+    });
+});
 
 onUnmounted(() => {
   if (audio.value) {
@@ -122,7 +151,11 @@ const lanterns = [
     </div>
 
     <!-- Music toggle -->
-    <button class="music-btn" @click="toggleMusic" :title="isPlaying ? 'Pause Music' : 'Play Music'">
+    <button
+      class="music-btn"
+      @click="toggleMusic"
+      :title="isPlaying ? 'Pause Music' : 'Play Music'"
+    >
       <span v-if="isPlaying" class="music-icon playing">
         <span /><span /><span /><span />
       </span>
@@ -131,7 +164,6 @@ const lanterns = [
 
     <!-- Main content -->
     <main class="content-wrap">
-
       <!-- Loading -->
       <div v-if="pending" class="glass-card loading-card">
         <div class="loader-ring" />
@@ -142,15 +174,17 @@ const lanterns = [
       <div v-else-if="error" class="glass-card error-card">
         <div class="error-moon">🌙</div>
         <h2 class="error-title">Card Not Found</h2>
-        <p class="error-body">The Eid card you're looking for couldn't be loaded.</p>
+        <p class="error-body">
+          The Eid card you're looking for couldn't be loaded.
+        </p>
       </div>
 
       <!-- Card -->
       <div v-else-if="data" class="eid-card">
-
         <!-- Decorative top ornament -->
         <div class="ornament top-ornament">
-          <span class="orn-line" /><span class="orn-star">✦</span><span class="orn-line" />
+          <span class="orn-line" /><span class="orn-star">✦</span
+          ><span class="orn-line" />
         </div>
 
         <!-- Header -->
@@ -167,7 +201,8 @@ const lanterns = [
 
         <!-- Divider -->
         <div class="divider">
-          <span class="div-line" /><span class="div-crescent">☽</span><span class="div-line" />
+          <span class="div-line" /><span class="div-crescent">☽</span
+          ><span class="div-line" />
         </div>
 
         <!-- Message -->
@@ -177,7 +212,8 @@ const lanterns = [
 
         <!-- Divider -->
         <div class="divider">
-          <span class="div-line" /><span class="div-star">✦</span><span class="div-line" />
+          <span class="div-line" /><span class="div-star">✦</span
+          ><span class="div-line" />
         </div>
 
         <!-- From -->
@@ -188,21 +224,21 @@ const lanterns = [
 
         <!-- Bottom ornament -->
         <div class="ornament bottom-ornament">
-          <span class="orn-line" /><span class="orn-star">✦</span><span class="orn-line" />
+          <span class="orn-line" /><span class="orn-star">✦</span
+          ><span class="orn-line" />
         </div>
 
         <!-- CTA -->
         <NuxtLink to="/" class="cta-link">
           Create your own Eid card →
         </NuxtLink>
-
       </div>
     </main>
   </div>
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap");
 
 /* ─── Root ─────────────────────────────────── */
 .eid-root {
@@ -220,7 +256,12 @@ const lanterns = [
 .sky {
   position: fixed;
   inset: 0;
-  background: radial-gradient(ellipse at 60% 0%, #1a2a4a 0%, #060c1a 55%, #010308 100%);
+  background: radial-gradient(
+    ellipse at 60% 0%,
+    #1a2a4a 0%,
+    #060c1a 55%,
+    #010308 100%
+  );
   z-index: 0;
   overflow: hidden;
 }
@@ -234,8 +275,15 @@ const lanterns = [
   opacity: 0.7;
 }
 @keyframes twinkle {
-  0%, 100% { opacity: 0.2; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.3); }
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
 }
 
 /* Moon */
@@ -256,12 +304,23 @@ const lanterns = [
   position: absolute;
   inset: -20px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,210,60,0.15) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 210, 60, 0.15) 0%,
+    transparent 70%
+  );
   animation: moonpulse 4s ease-in-out infinite;
 }
 @keyframes moonpulse {
-  0%, 100% { transform: scale(1); opacity: 0.7; }
-  50% { transform: scale(1.15); opacity: 1; }
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
 }
 
 /* Lanterns */
@@ -277,7 +336,7 @@ const lanterns = [
 .lantern-string {
   width: 1px;
   height: 60px;
-  background: rgba(255,220,100,0.4);
+  background: rgba(255, 220, 100, 0.4);
   margin-bottom: 0;
 }
 .lantern-body {
@@ -290,29 +349,42 @@ const lanterns = [
 }
 .lantern-body::before,
 .lantern-body::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   width: 28px;
   height: 6px;
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
   border-radius: 3px;
 }
-.lantern-body::before { top: -4px; }
-.lantern-body::after { bottom: -4px; }
+.lantern-body::before {
+  top: -4px;
+}
+.lantern-body::after {
+  bottom: -4px;
+}
 .lantern-glow {
   position: absolute;
   bottom: 0;
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--lc) 40%, transparent), transparent 70%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--lc) 40%, transparent),
+    transparent 70%
+  );
   transform: translateY(30%);
 }
 @keyframes swing {
-  0%, 100% { transform: rotate(-5deg); }
-  50% { transform: rotate(5deg); }
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
 }
 
 /* ─── Music Button ──────────────────────────── */
@@ -324,14 +396,16 @@ const lanterns = [
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255,210,80,0.4);
+  border: 1.5px solid rgba(255, 210, 80, 0.4);
   background: rgba(10, 20, 40, 0.7);
   backdrop-filter: blur(10px);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.3s, box-shadow 0.3s;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
   color: #ffd54f;
   font-size: 0.85rem;
 }
@@ -352,13 +426,29 @@ const lanterns = [
   border-radius: 2px;
   animation: bar 0.8s ease-in-out infinite alternate;
 }
-.music-icon.playing span:nth-child(1) { height: 10px; animation-delay: 0s; }
-.music-icon.playing span:nth-child(2) { height: 18px; animation-delay: 0.15s; }
-.music-icon.playing span:nth-child(3) { height: 13px; animation-delay: 0.3s; }
-.music-icon.playing span:nth-child(4) { height: 7px; animation-delay: 0.45s; }
+.music-icon.playing span:nth-child(1) {
+  height: 10px;
+  animation-delay: 0s;
+}
+.music-icon.playing span:nth-child(2) {
+  height: 18px;
+  animation-delay: 0.15s;
+}
+.music-icon.playing span:nth-child(3) {
+  height: 13px;
+  animation-delay: 0.3s;
+}
+.music-icon.playing span:nth-child(4) {
+  height: 7px;
+  animation-delay: 0.45s;
+}
 @keyframes bar {
-  from { transform: scaleY(0.4); }
-  to { transform: scaleY(1); }
+  from {
+    transform: scaleY(0.4);
+  }
+  to {
+    transform: scaleY(1);
+  }
 }
 
 /* ─── Content ───────────────────────────────── */
@@ -371,8 +461,8 @@ const lanterns = [
 
 /* ─── Glass util card (loading/error) ──────── */
 .glass-card {
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,220,80,0.18);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 220, 80, 0.18);
   backdrop-filter: blur(16px);
   border-radius: 24px;
   padding: 2.5rem;
@@ -380,22 +470,42 @@ const lanterns = [
   color: #e8d5a0;
 }
 .loader-ring {
-  width: 44px; height: 44px;
-  border: 3px solid rgba(255,210,60,0.2);
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(255, 210, 60, 0.2);
   border-top-color: #ffd54f;
   border-radius: 50%;
   margin: 0 auto 1.2rem;
   animation: spin 0.9s linear infinite;
 }
-@keyframes spin { to { transform: rotate(360deg); } }
-.loading-text { font-style: italic; opacity: 0.7; }
-.error-moon { font-size: 2.5rem; margin-bottom: 0.5rem; }
-.error-title { font-family: 'Cinzel Decorative', serif; color: #ef9a9a; font-size: 1.2rem; margin-bottom: 0.5rem; }
-.error-body { opacity: 0.7; font-style: italic; }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.loading-text {
+  font-style: italic;
+  opacity: 0.7;
+}
+.error-moon {
+  font-size: 2.5rem;
+  margin-bottom: 0.5rem;
+}
+.error-title {
+  font-family: "Cinzel Decorative", serif;
+  color: #ef9a9a;
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+.error-body {
+  opacity: 0.7;
+  font-style: italic;
+}
 
 /* ─── Main Eid Card ─────────────────────────── */
 .eid-card {
-  background: linear-gradient(160deg,
+  background: linear-gradient(
+    160deg,
     rgba(15, 28, 55, 0.92) 0%,
     rgba(8, 18, 36, 0.97) 100%
   );
@@ -405,25 +515,39 @@ const lanterns = [
   text-align: center;
   color: #e8d5a0;
   box-shadow:
-    0 0 0 1px rgba(255,210,70,0.08),
-    0 8px 40px rgba(0,0,0,0.6),
-    inset 0 1px 0 rgba(255,220,100,0.1);
+    0 0 0 1px rgba(255, 210, 70, 0.08),
+    0 8px 40px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 220, 100, 0.1);
   animation: cardrise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
   position: relative;
   overflow: hidden;
 }
 .eid-card::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 10% 10%, rgba(16, 185, 129, 0.06) 0%, transparent 50%),
-    radial-gradient(ellipse at 90% 90%, rgba(245, 158, 11, 0.08) 0%, transparent 50%);
+    radial-gradient(
+      ellipse at 10% 10%,
+      rgba(16, 185, 129, 0.06) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 90% 90%,
+      rgba(245, 158, 11, 0.08) 0%,
+      transparent 50%
+    );
   pointer-events: none;
 }
 @keyframes cardrise {
-  from { opacity: 0; transform: translateY(30px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* Ornaments */
@@ -433,16 +557,30 @@ const lanterns = [
   gap: 0.5rem;
   margin-bottom: 1.2rem;
 }
-.bottom-ornament { margin-bottom: 0; margin-top: 1.2rem; }
+.bottom-ornament {
+  margin-bottom: 0;
+  margin-top: 1.2rem;
+}
 .orn-line {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255,210,70,0.4), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 210, 70, 0.4),
+    transparent
+  );
 }
-.orn-star { color: #ffd54f; font-size: 0.6rem; opacity: 0.8; }
+.orn-star {
+  color: #ffd54f;
+  font-size: 0.6rem;
+  opacity: 0.8;
+}
 
 /* Header */
-.card-header { margin-bottom: 1.4rem; }
+.card-header {
+  margin-bottom: 1.4rem;
+}
 .label {
   font-size: 0.65rem;
   letter-spacing: 0.35em;
@@ -454,13 +592,15 @@ const lanterns = [
 .arabic-text {
   font-size: 2rem;
   color: #ffd54f;
-  text-shadow: 0 0 24px rgba(255,210,70,0.5);
+  text-shadow: 0 0 24px rgba(255, 210, 70, 0.5);
   line-height: 1.2;
   font-weight: 700;
 }
 
 /* To */
-.to-section { margin-bottom: 1.2rem; }
+.to-section {
+  margin-bottom: 1.2rem;
+}
 .to-label {
   display: block;
   font-size: 0.65rem;
@@ -474,7 +614,7 @@ const lanterns = [
   font-size: clamp(1.3rem, 5vw, 2rem);
   font-weight: 700;
   color: #ffffff;
-  text-shadow: 0 0 30px rgba(255,255,255,0.2);
+  text-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
   line-height: 1.2;
   word-break: break-word;
   margin: 0;
@@ -490,9 +630,15 @@ const lanterns = [
 .div-line {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(16,185,129,0.25), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(16, 185, 129, 0.25),
+    transparent
+  );
 }
-.div-crescent, .div-star {
+.div-crescent,
+.div-star {
   font-size: 0.75rem;
   color: #10b981;
   opacity: 0.7;
@@ -508,7 +654,7 @@ const lanterns = [
   overflow-y: auto;
   text-align: left;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255,210,70,0.3) transparent;
+  scrollbar-color: rgba(255, 210, 70, 0.3) transparent;
 }
 .message-text {
   font-size: 0.97rem;
@@ -520,7 +666,9 @@ const lanterns = [
 }
 
 /* From */
-.from-section { margin-top: 1rem; }
+.from-section {
+  margin-top: 1rem;
+}
 .from-label {
   display: block;
   font-size: 0.6rem;
@@ -546,7 +694,9 @@ const lanterns = [
   color: #10b981;
   text-decoration: none;
   opacity: 0.75;
-  transition: opacity 0.2s, letter-spacing 0.2s;
+  transition:
+    opacity 0.2s,
+    letter-spacing 0.2s;
 }
 .cta-link:hover {
   opacity: 1;
