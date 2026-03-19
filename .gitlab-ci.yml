@@ -28,8 +28,8 @@ deploy:
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H $SERVER_HOST >> ~/.ssh/known_hosts
   script:
-    - echo "SERVER_HOST: $SERVER_HOST"
-    - echo "SERVER_USER: $SERVER_USER"
+    - echo "SERVER_HOST= $SERVER_HOST"
+    - echo "SERVER_USER= $SERVER_USER"
     - ssh $SERVER_USER@$SERVER_HOST "
       docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
       cat > /app/.env <<EOF
