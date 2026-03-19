@@ -1,0 +1,75 @@
+version: "3.9"
+
+services:
+  nginx-proxy:
+    image: nginxproxy/nginx-proxy
+    container_name: nginx-proxy
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+      - certs:/etc/nginx/certs
+      - vhost:/etc/nginx/vhost.d
+      - html:/usr/share/nginx/html
+
+  letsencrypt:
+    image: nginxproxy/acme-companion
+    container_name: nginx-letsencrypt
+    restart: always
+    depends_on:
+      - nginx-proxy
+    environment:
+      DEFAULT_EMAIL: ${EMAIL}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - certs:/etc/nginx/certs
+      - vhost:/etc/nginx/vhost.d
+      - html:/usr/share/nginx/html
+
+  frontend:
+    build: ./frontend
+    restart: always
+    environment:
+      NUXT_PUBLIC_API_BASE: /api
+      NUXT_PUBLIC_APPLICATION_KEY: ${APPLICATION_KEY}
+      VIRTUAL_HOST: ${DOMAIN}
+      LETSENCRYPT_HOST: ${DOMAIN}
+      LETSENCRYPT_EMAIL: ${EMAIL}
+    expose:
+      - "3000"
+  
+backend:
+    build: ./backend
+    restart: always
+    environment:
+      APPLICATION_KEY: ${APPLICATION_KEY}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_HOST: mongodb
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      VIRTUAL_HOST: ${DOMAIN}
+      VIRTUAL_PATH: /api
+      LETSENCRYPT_HOST: ${DOMAIN}
+      LETSENCRYPT_EMAIL: ${EMAIL}
+    expose:
+      - "8080"
+    depends_on:
+      - mongodb
+
+mongodb:
+    image: mongo:8
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${DB_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  certs:
+  vhost:
+  html:
+  mongo_data:
