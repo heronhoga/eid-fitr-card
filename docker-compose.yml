@@ -4,6 +4,7 @@ services:
   nginx-proxy:
     image: nginxproxy/nginx-proxy
     container_name: nginx-proxy
+    restart: always
     ports:
       - "80:80"
       - "443:443"
@@ -16,6 +17,7 @@ services:
   letsencrypt:
     image: nginxproxy/acme-companion
     container_name: nginx-letsencrypt
+    restart: always
     depends_on:
       - nginx-proxy
     environment:
@@ -27,7 +29,8 @@ services:
       - html:/usr/share/nginx/html
 
   frontend:
-    image: ${CI_REGISTRY_IMAGE}/frontend:latest
+    build: ./frontend
+    restart: always
     environment:
       NUXT_PUBLIC_API_BASE: /api
       NUXT_PUBLIC_APPLICATION_KEY: ${APPLICATION_KEY}
@@ -36,9 +39,10 @@ services:
       LETSENCRYPT_EMAIL: ${EMAIL}
     expose:
       - "3000"
-
-  backend:
-    image: ${CI_REGISTRY_IMAGE}/backend:latest
+  
+backend:
+    build: ./backend
+    restart: always
     environment:
       APPLICATION_KEY: ${APPLICATION_KEY}
       DB_USERNAME: ${DB_USERNAME}
@@ -46,16 +50,16 @@ services:
       DB_HOST: mongodb
       DB_PORT: ${DB_PORT}
       DB_NAME: ${DB_NAME}
-      VIRTUAL_HOST: api.${DOMAIN}
+      VIRTUAL_HOST: ${DOMAIN}
       VIRTUAL_PATH: /api
-      LETSENCRYPT_HOST: api.${DOMAIN}
+      LETSENCRYPT_HOST: ${DOMAIN}
       LETSENCRYPT_EMAIL: ${EMAIL}
     expose:
       - "8080"
     depends_on:
       - mongodb
 
-  mongodb:
+mongodb:
     image: mongo:8
     restart: always
     environment:
